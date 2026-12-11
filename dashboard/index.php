@@ -70,7 +70,7 @@
                             <th>ITEM</th>
                             <th>CATEGORY</th>
                             <th>IN STOCK</th>
-                            <th>REORDER LEVEL</th>
+                            <th>MINIMUM STOCK</th>
                             <th>STATUS</th>
                         </tr>
                     </thead>
@@ -83,11 +83,11 @@
                                 <td class="muted"><?= e($row['category_name']) ?></td>
                                 <td>
                                     <strong><?= e(number_format((float) $row['current_stock'], 2)) ?></strong>
-                                    <span class="muted"><?= e($row['unit_of_measure']) ?></span>
+                                    <span class="muted"><?= e(displayUnit($row['unit_of_measure'])) ?></span>
                                 </td>
                                 <td class="muted">
                                     <?= e(number_format((float) $row['reorder_level'], 2)) ?>
-                                    <?= e($row['unit_of_measure']) ?>
+                                    <?= e(displayUnit($row['unit_of_measure'])) ?>
                                 </td>
                                 <td>
                                     <span class="badge badge-low">Low</span>
@@ -147,7 +147,7 @@
                             <td>
                                 <?= in_array($row['transaction_type'], ['USAGE', 'WASTAGE', 'ADJUSTMENT_OUT'], true) ? '−' : '+' ?>
                                 <?= e(number_format((float) $row['quantity'], 2)) ?>
-                                <span class="muted"><?= e($row['unit_of_measure']) ?></span>
+                                <span class="muted"><?= e(displayUnit($row['unit_of_measure'])) ?></span>
                             </td>
                             <td class="muted"><?= e($row['reference_number'] ?: '—') ?></td>
                             <td class="muted">

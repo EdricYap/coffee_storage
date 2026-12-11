@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+const UNIT_OPTIONS = ['L', 'mL', 'kg', 'g', 'pack', 'pcs', 'bottle'];
+
 class ValidationException extends RuntimeException
 {
 }

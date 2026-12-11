@@ -14,6 +14,11 @@ function e(mixed $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+function displayUnit(string $unit): string
+{
+    return in_array($unit, UNIT_OPTIONS, true) ? $unit : 'Unit not set';
+}
+
 function go(string $page, array $params = []): never
 {
     $query = http_build_query(['page' => $page] + $params);

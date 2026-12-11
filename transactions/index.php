@@ -50,7 +50,7 @@
                         $editItemName = '';
                         foreach ($itemsForSelect as $item) {
                             if ((int) $item['item_id'] === (int) $editTransaction['item_id']) {
-                                $editItemName = $item['item_name'] . ' (' . $item['unit_of_measure'] . ')';
+                                $editItemName = $item['item_name'] . ' (' . displayUnit($item['unit_of_measure']) . ')';
                                 break;
                             }
                         }
@@ -64,7 +64,7 @@
                                 <option value="<?= e($item['item_id']) ?>"
                                         data-perishable="<?= e($item['is_perishable']) ?>">
                                     <?= e($item['item_name']) ?>
-                                    (<?= e($item['unit_of_measure']) ?>)
+                                    (<?= e(displayUnit($item['unit_of_measure'])) ?>)
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -215,7 +215,7 @@
                                 <td>
                                     <?= in_array($row['transaction_type'], ['USAGE', 'WASTAGE', 'ADJUSTMENT_OUT'], true) ? '−' : '+' ?>
                                     <?= e(number_format((float) $row['quantity'], 2)) ?>
-                                    <small class="table-sub"><?= e($row['unit_of_measure']) ?></small>
+                                    <small class="table-sub"><?= e(displayUnit($row['unit_of_measure'])) ?></small>
                                     <?php if ($row['transaction_type'] === 'RECEIPT' && $row['unit_cost'] !== null): ?>
                                         <small class="table-sub">
                                             ₱<?= e(number_format((float) $row['unit_cost'], 2)) ?> per unit

@@ -459,6 +459,17 @@ tbody tr:hover {
     gap: 16px;
 }
 
+.category-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(180px, 1.5fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.category-table {
+    margin-top: 16px;
+}
+
 .form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -719,7 +730,8 @@ textarea {
     .form-grid,
     .form-two,
     .location-grid,
-    .pricing-form {
+    .pricing-form,
+    .category-form {
         grid-template-columns: 1fr;
     }
 

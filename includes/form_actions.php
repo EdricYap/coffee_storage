@@ -15,6 +15,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $action = (string) ($_POST['action'] ?? '');
 
+        // Category actions
+        if ($action === 'save_category') {
+            $categoryName = postString('category_name');
+            $description = postString('description');
+
+            if ($categoryName === '') {
+                throw new ValidationException('Category name is required.');
+            }
+            if (mb_strlen($categoryName) > 100 || mb_strlen($description) > 255) {
+                throw new ValidationException('Category name or description is too long.');
+            }
+
+            $stmt = $conn->prepare(
+                'INSERT INTO categories (category_name, description) VALUES (?, ?)'
+            );
+            $stmt->bind_param('ss', $categoryName, $description);
+            $stmt->execute();
+
+            notify('Category added.');
+            go('inventory');
+        }
+
+        if ($action === 'delete_category') {
+            $categoryId = (int) ($_POST['category_id'] ?? 0);
+
+            $stmt = $conn->prepare(
+                'SELECT COUNT(*) AS item_count FROM items WHERE category_id = ?'
+            );
+            $stmt->bind_param('i', $categoryId);
+            $stmt->execute();
+            $itemCount = (int) $stmt->get_result()->fetch_assoc()['item_count'];
+
+            if ($itemCount > 0) {
+                throw new ValidationException(
+                    'This category has items. Move or delete those items before removing the category.'
+                );
+            }
+
+            $stmt = $conn->prepare('DELETE FROM categories WHERE category_id = ?');
+            $stmt->bind_param('i', $categoryId);
+            $stmt->execute();
+
+            notify('Category deleted.');
+            go('inventory');
+        }
+
         // Item actions
         if ($action === 'save_item') {
             $itemId = (int) ($_POST['item_id'] ?? 0);
@@ -27,8 +73,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($name === '' || $categoryId < 1 || $unit === '') {
                 throw new ValidationException('Item name, category, and unit are required.');
             }
-            if (mb_strlen($name) > 150 || mb_strlen($unit) > 30) {
-                throw new ValidationException('Please shorten the item name or unit to fit the allowed length.');
+            if (!in_array($unit, UNIT_OPTIONS, true)) {
+                throw new ValidationException('Choose a unit from the available options.');
+            }
+            if (mb_strlen($name) > 150) {
+                throw new ValidationException('Please shorten the item name to fit the allowed length.');
             }
 
             if ($itemId > 0) {

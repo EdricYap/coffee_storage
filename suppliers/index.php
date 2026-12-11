@@ -179,7 +179,7 @@
                         <option value="<?= e($item['item_id']) ?>"
                             <?= (int) ($editSupplierPrice['item_id'] ?? 0) === (int) $item['item_id'] ? 'selected' : '' ?>>
                             <?= e($item['item_name']) ?>
-                            (<?= e($item['unit_of_measure']) ?>)
+                            (<?= e(displayUnit($item['unit_of_measure'])) ?>)
                         </option>
                     <?php endforeach; ?>
                 </select>

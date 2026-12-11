@@ -5,18 +5,25 @@ $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
 // Select lists used by forms.
-$categories = $conn->query('SELECT category_id, category_name FROM categories ORDER BY category_name')->fetch_all(MYSQLI_ASSOC);
+$categories = $conn->query(
+    'SELECT c.category_id, c.category_name, c.description,
+            COUNT(i.item_id) AS item_count
+     FROM categories c
+     LEFT JOIN items i ON i.category_id = c.category_id
+     GROUP BY c.category_id, c.category_name, c.description
+     ORDER BY c.category_name'
+)->fetch_all(MYSQLI_ASSOC);
 $itemsForSelect = $conn->query('SELECT item_id, item_name, unit_of_measure, is_perishable FROM items ORDER BY item_name')->fetch_all(MYSQLI_ASSOC);
 $suppliers = $conn->query('SELECT supplier_id, supplier_name, phone, email, address FROM suppliers ORDER BY supplier_name')->fetch_all(MYSQLI_ASSOC);
 $locations = $conn->query('SELECT location_id, location_name, location_type, conditions_note FROM storage_locations ORDER BY location_name')->fetch_all(MYSQLI_ASSOC);
 
 // Dashboard totals and low-stock alerts.
 $itemCount = (int) $conn->query('SELECT COUNT(*) AS total FROM items')->fetch_assoc()['total'];
-$lowStockCount = (int) $conn->query('SELECT COUNT(*) AS total FROM item_stock WHERE current_stock <= reorder_level')->fetch_assoc()['total'];
+$lowStockCount = (int) $conn->query('SELECT COUNT(*) AS total FROM item_stock WHERE current_stock < reorder_level')->fetch_assoc()['total'];
 $transactionCount = (int) $conn->query('SELECT COUNT(*) AS total FROM inventory_transactions')->fetch_assoc()['total'];
 $lowStockItems = $conn->query(
     'SELECT item_id, item_name, category_name, unit_of_measure, current_stock, reorder_level
-     FROM item_stock WHERE current_stock <= reorder_level
+     FROM item_stock WHERE current_stock < reorder_level
      ORDER BY current_stock ASC LIMIT 6'
 )->fetch_all(MYSQLI_ASSOC);
 

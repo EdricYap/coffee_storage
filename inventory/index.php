@@ -49,8 +49,18 @@
 
         <label>
             Unit of measure
-            <input name="unit_of_measure" maxlength="30" placeholder="e.g. kg, L, pcs"
-                   required value="<?= e($editItem['unit_of_measure'] ?? '') ?>">
+            <select name="unit_of_measure" required>
+                <option value="">Choose unit</option>
+                <?php foreach (UNIT_OPTIONS as $unitOption): ?>
+                    <option value="<?= e($unitOption) ?>"
+                        <?= ($editItem['unit_of_measure'] ?? '') === $unitOption ? 'selected' : '' ?>>
+                        <?= e($unitOption) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <?php if ($editItem && !in_array($editItem['unit_of_measure'], UNIT_OPTIONS, true)): ?>
+                <small class="muted">Choose a standard unit to replace this item's old unit value.</small>
+            <?php endif; ?>
         </label>
 
         <label>
@@ -74,6 +84,76 @@
             </button>
         </div>
     </form>
+</section>
+
+<section class="panel category-management">
+    <div class="panel-heading">
+        <div>
+            <h2>Manage categories</h2>
+            <p class="subheading">Add categories to the item form or remove unused ones.</p>
+        </div>
+    </div>
+
+    <form method="post" class="category-form">
+        <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
+        <input type="hidden" name="return_page" value="inventory">
+        <input type="hidden" name="action" value="save_category">
+
+        <label>
+            Category name
+            <input name="category_name" maxlength="100" required placeholder="e.g. Syrups">
+        </label>
+
+        <label>
+            Description
+            <input name="description" maxlength="255" placeholder="Optional">
+        </label>
+
+        <button class="button button-dark" type="submit">Add category</button>
+    </form>
+
+    <?php if ($categories): ?>
+        <div class="table-wrap category-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>CATEGORY</th>
+                        <th>ITEMS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($categories as $category): ?>
+                        <tr>
+                            <td>
+                                <strong><?= e($category['category_name']) ?></strong>
+                                <?php if ($category['description']): ?>
+                                    <small class="table-sub"><?= e($category['description']) ?></small>
+                                <?php endif; ?>
+                            </td>
+                            <td><?= e($category['item_count']) ?></td>
+                            <td>
+                                <?php if ((int) $category['item_count'] === 0): ?>
+                                    <form
+                                        method="post"
+                                        onsubmit="return confirm('Remove this category?');"
+                                    >
+                                        <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
+                                        <input type="hidden" name="return_page" value="inventory">
+                                        <input type="hidden" name="action" value="delete_category">
+                                        <input type="hidden" name="category_id" value="<?= e($category['category_id']) ?>">
+                                        <button class="action-link danger-link" type="submit">Remove</button>
+                                    </form>
+                                <?php else: ?>
+                                    <span class="muted">In use</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 </section>
 
 <section class="panel">
@@ -108,8 +188,8 @@
                     <tr>
                         <th>ITEM</th>
                         <th>CATEGORY</th>
-                        <th>ON HAND</th>
-                        <th>REORDER LEVEL</th>
+                        <th>CURRENT STOCK</th>
+                        <th>MINIMUM STOCK</th>
                         <th>STATUS</th>
                         <th class="right">ACTIONS</th>
                     </tr>
@@ -117,18 +197,18 @@
                 <tbody>
                     <?php foreach ($inventoryRows as $row): ?>
                         <?php
-                        $isLow = (float) $row['current_stock'] <= (float) $row['reorder_level'];
+                        $isLow = (float) $row['current_stock'] < (float) $row['reorder_level'];
                         ?>
                         <tr>
                             <td><strong class="item-name"><?= e($row['item_name']) ?></strong></td>
                             <td class="muted"><?= e($row['category_name']) ?></td>
                             <td>
                                 <strong class="stock-number"><?= e(number_format((float) $row['current_stock'], 2)) ?></strong>
-                                <span class="muted"><?= e($row['unit_of_measure']) ?></span>
+                                <span class="muted"><?= e(displayUnit($row['unit_of_measure'])) ?></span>
                             </td>
                             <td class="muted">
                                 <?= e(number_format((float) $row['reorder_level'], 2)) ?>
-                                <?= e($row['unit_of_measure']) ?>
+                                <?= e(displayUnit($row['unit_of_measure'])) ?>
                             </td>
                             <td>
                                 <span class="badge <?= $isLow ? 'badge-low' : 'badge-good' ?>">
